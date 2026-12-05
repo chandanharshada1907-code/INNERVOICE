@@ -350,9 +350,10 @@ app.listen(PORT, () => {
     console.log(`📡 Backend URL  : http://localhost:${PORT}`);
     console.log(`🌐 Frontend URL : http://localhost:${PORT}/index.html`);
     console.log(`🗄️  DB Test      : http://localhost:${PORT}/test-db`);
-    const otpMode = (process.env.EMAIL_USER && process.env.EMAIL_USER !== "your_email@gmail.com")
-        ? "✅ OTP enabled (real email/SMS)"
-        : "⚡ DEV MODE — OTP auto-verified (no real email/SMS needed)";
+    const otpMode = require("./services/otp-service")
+        .isEmailConfigured()
+        ? "Email OTP provider configured"
+        : "Email OTP provider unavailable";
     console.log(`🔐 Auth Mode    : ${otpMode}`);
     console.log("─────────────────────────────────────────────");
 });

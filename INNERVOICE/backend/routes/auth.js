@@ -53,7 +53,7 @@ router.post("/register", async (req, res) => {
         });
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASSWORD) {
+    if (!otpService.isEmailConfigured()) {
         return res.status(503).json({
             success: false,
             message: "Email verification service is unavailable"
@@ -458,8 +458,7 @@ router.post("/resend-otp", async (req, res) => {
         });
     }
 
-    if (!process.env.EMAIL_USER ||
-        !process.env.EMAIL_PASSWORD) {
+    if (!otpService.isEmailConfigured()) {
 
         return res.status(503).json({
             success: false,

@@ -94,7 +94,122 @@ async function verifyOTP(otp, hashedOTP) {
  * @param {string} otp - OTP to send
  * @returns {Promise<{success: boolean, message: string}>}
  */
+
+// IV_BREVO_OTP
+
+function emailProvider() {
+    return (process.env.EMAIL_PROVIDER || "smtp")
+        .trim().toLowerCase();
+}
+
+function isEmailConfigured() {
+
+    if (emailProvider() === "brevo") {
+        return Boolean(
+            process.env.BREVO_API_KEY &&
+            process.env.BREVO_SENDER_EMAIL
+        );
+    }
+
+    return emailProvider() === "smtp" &&
+        Boolean(EMAIL_USER && EMAIL_PASSWORD);
+}
+
+async function sendBrevoOTP(email, otp) {
+
+    if (!isEmailConfigured()) {
+        return {
+            success: false,
+            message: "Email service not configured"
+        };
+    }
+
+    try {
+
+        const response = await fetch(
+            "https://api.brevo.com/v3/smtp/email",
+            {
+                method: "POST",
+                redirect: "error",
+                headers: {
+                    "api-key": process.env.BREVO_API_KEY,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    sender: {
+                        name: "InnerVoice",
+                        email: process.env.BREVO_SENDER_EMAIL
+                    },
+                    to: [{ email }],
+                    subject: "InnerVoice Email Verification",
+                    textContent:
+                        "Your InnerVoice verification code is " +
+                        otp +
+                        ". This code expires in 5 minutes. " +
+                        "Never share this code with anyone."
+                }),
+                signal: AbortSignal.timeout(15000)
+            }
+        );
+
+        if (response.status !== 201) {
+            console.warn(
+                "Brevo email delivery rejected. HTTP",
+                response.status
+            );
+
+            return {
+                success: false,
+                message: "Email delivery failed"
+            };
+        }
+
+        const data = await response.json();
+
+        return {
+            success: Boolean(data.messageId),
+            message: data.messageId
+                ? "Email accepted for delivery"
+                : "Email delivery not confirmed"
+        };
+
+    } catch {
+        console.error("Brevo email delivery failed.");
+
+        return {
+            success: false,
+            message: "Email delivery failed"
+        };
+    }
+}
+
 async function sendEmailOTP(email, otp) {
+
+    if (
+        typeof email !== "string" ||
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        typeof otp !== "string" ||
+        !/^[0-9]{6}$/.test(otp)
+    ) {
+        return {
+            success: false,
+            message: "Invalid email or verification code"
+        };
+    }
+
+    if (emailProvider() === "brevo") {
+        return sendBrevoOTP(email, otp);
+    }
+
+    if (emailProvider() !== "smtp") {
+        return {
+            success: false,
+            message: "Unsupported email provider"
+        };
+    }
+
     try {
         if (!emailTransporter) {
             return {
@@ -308,6 +423,7 @@ function calculateOTPExpiry() {
 // ====================================
 
 module.exports = {
+    isEmailConfigured,
     generateOTP,
     hashOTP,
     verifyOTP,
