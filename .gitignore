@@ -1,0 +1,70 @@
+.env
+node_modules/
+*.log
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# IV_REPOSITORY_PROTECTION
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Dependencies
+node_modules/
+
+# Logs and private backups
+*.log
+*.bak
+*.backup
+*.zip
+*.7z
+*.sql.gz
+database-backup*.sql
+database-dump*.sql
+/test_final_output.pdf
+
+# IDE and operating system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Obsolete frontend development scripts
+/0[1-8]_*.js
+/bisect.js
+/bisect2.js
+/find_*.js
+/fix.js
+/fix2.js
+/fix_script.js
+/inject_layout.js
+/phase15.js
+/restore_ui.js
+/script_fixed.js
+/script_test*.js
+/update_auth.js
+/update_css.js
+/update_dashboard.js
+/update_home.js
+/update_js.js
+/index.htmlcode
+
+# IV_CREDENTIAL_PROTECTION
+
+# Local files containing credential matches
+/HOW_TO_START.md
+/INNERVOICE/backend/check_db.js
+/INNERVOICE/backend/test_sleep.js
+
+# Temporarily exclude SQL until privacy review
+*.sql
