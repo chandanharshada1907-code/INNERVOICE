@@ -27,7 +27,7 @@ const pool = mysql.createPool({
     waitForConnections: true,
     connectionLimit:    10,
     queueLimit:         0,
-    ...(useSSL ? { ssl: { rejectUnauthorized: false } } : {})
+    ...(useSSL ? { ssl: { rejectUnauthorized: true, verifyIdentity: true } } : {})
 });
 
 // Force utf8mb4 on every new connection so emoji (😊 🎯 🔥) are stored correctly
